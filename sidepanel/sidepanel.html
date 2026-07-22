@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vallar Browser Agent</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">◆</span>
+      <div>
+        <h1>Vallar Agent</h1>
+        <div id="modelBadge" class="model-badge">no model configured</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="statusPill" class="pill idle">idle</span>
+      <button id="newChatBtn" title="New chat">＋</button>
+      <button id="settingsBtn" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main id="chatView">
+    <div id="chat">
+      <div class="welcome">
+        <p><strong>Give me a task</strong> and I'll work in your current tab — read pages, click, type, navigate, and report back.</p>
+        <p class="hint">e.g. "Find the three top-rated wireless keyboards on this site and compare their prices" · "Fill this form with my details: …" · "Summarise this article"</p>
+        <p class="hint">First run? Open <b>⚙ Settings</b> to point me at your LLM (Ollama, LM Studio, vLLM, OpenRouter…).</p>
+      </div>
+    </div>
+    <footer>
+      <textarea id="input" rows="2" placeholder="Describe a task for this tab…"></textarea>
+      <div class="footer-row">
+        <span id="stepInfo" class="step-info"></span>
+        <div>
+          <button id="stopBtn" class="danger" hidden>■ Stop</button>
+          <button id="sendBtn" class="primary">Send ➤</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <main id="settingsView" hidden>
+    <h2>Model &amp; Provider (BYOK)</h2>
+
+    <label>Provider preset
+      <select id="provider">
+        <option value="ollama">Ollama (local)</option>
+        <option value="lmstudio">LM Studio (local)</option>
+        <option value="vllm">vLLM (local/server)</option>
+        <option value="llamacpp">llama.cpp server (local)</option>
+        <option value="openrouter">OpenRouter</option>
+        <option value="groq">Groq</option>
+        <option value="together">Together AI</option>
+        <option value="custom">Custom (any OpenAI-compatible)</option>
+      </select>
+    </label>
+    <p id="providerNote" class="hint"></p>
+
+    <label>Base URL
+      <input id="baseUrl" type="text" placeholder="http://localhost:11434/v1" spellcheck="false" />
+    </label>
+
+    <label>API key <span class="hint-inline">(stored locally; leave empty for local servers)</span>
+      <input id="apiKey" type="password" placeholder="sk-…" spellcheck="false" />
+    </label>
+
+    <label>Model
+      <div class="model-row">
+        <input id="model" type="text" list="modelList" placeholder="e.g. qwen2.5:14b-instruct" spellcheck="false" />
+        <button id="refreshModels" title="Fetch model list from endpoint">⟳</button>
+      </div>
+      <datalist id="modelList"></datalist>
+    </label>
+
+    <div class="row2">
+      <label>Temperature <input id="temperature" type="number" min="0" max="2" step="0.1" /></label>
+      <label>Max tokens <input id="maxTokens" type="number" min="256" max="16384" step="256" /></label>
+    </div>
+
+    <label class="check"><input id="nativeTools" type="checkbox" />
+      Native tool calling <span class="hint-inline">(off = JSON fallback for models without function calling)</span></label>
+    <label class="check"><input id="vision" type="checkbox" />
+      Vision <span class="hint-inline">(send screenshots to the model — needs a multimodal model)</span></label>
+
+    <h2>Agent behaviour &amp; safety</h2>
+
+    <label class="check"><input id="trustedInput" type="checkbox" />
+      Trusted input via debugger <span class="hint-inline">(real OS-level clicks/keys; shows Chrome's "is debugging" banner)</span></label>
+    <label class="check"><input id="confirmSensitive" type="checkbox" />
+      Confirm sensitive actions <span class="hint-inline">(buy, send, delete, publish, sign-in…)</span></label>
+
+    <label>Max steps per task <input id="maxSteps" type="number" min="5" max="200" /></label>
+
+    <label>Always-allowed sites <span class="hint-inline">(one per line; agent acts without asking)</span>
+      <textarea id="allowedSites" rows="3" placeholder="example.com&#10;*.wikipedia.org" spellcheck="false"></textarea>
+    </label>
+
+    <label>Blocked sites <span class="hint-inline">(agent will never act here — add your bank!)</span>
+      <textarea id="blockedSites" rows="3" placeholder="mybank.com&#10;*.gov" spellcheck="false"></textarea>
+    </label>
+
+    <div class="settings-actions">
+      <button id="testBtn">Test connection</button>
+      <button id="saveBtn" class="primary">Save settings</button>
+    </div>
+    <p id="settingsStatus" class="hint"></p>
+  </main>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
