@@ -32,9 +32,13 @@ open-model gateways like OpenRouter, Groq, and Together. Swap models any time in
 
 ## Install
 
-1. Clone / download this folder.
+1. Clone this repo:
+   ```bash
+   git clone https://github.com/mvallautomations/vallar-browser-agent.git
+   ```
 2. Open `chrome://extensions`, enable **Developer mode** (top right).
-3. Click **Load unpacked** and select the `browser-agent/` folder.
+3. Click **Load unpacked** and select the cloned `vallar-browser-agent/` folder
+   (the one containing `manifest.json`).
 4. Click the extension icon to open the side panel.
 5. Open **⚙ Settings**, pick a provider preset, set model (use ⟳ to list what your
    endpoint serves), **Test connection**, **Save**.
@@ -160,17 +164,6 @@ ask_user, done`
 - Captchas / anti-bot walls: the agent will ask you to solve them.
 - One agent session at a time (single active task).
 - Screenshots capture the visible viewport only.
-
-## Splitting into a standalone repo
-
-This folder is fully self-contained. To publish it as its own repository:
-
-```bash
-# from the vallar-aios repo root
-git subtree split --prefix=browser-agent -b browser-agent-standalone
-# create the new empty repo on GitHub (e.g. vallar-browser-agent), then:
-git push git@github.com:mvallautomations/vallar-browser-agent.git browser-agent-standalone:main
-```
 
 ## License
 
