@@ -42,7 +42,7 @@ submits forms, messages anyone, or signs into anything on its own.
 
 1. Clone this repo:
    ```bash
-   git clone https://github.com/mvallautomations/vallar-browser-agent.git
+   git clone https://github.com/mvallautomations/handlit-agent-architect.git
    ```
 2. Open `chrome://extensions`, enable **Developer mode** (top right).
 3. Click **Load unpacked** and select the cloned folder (the one containing `manifest.json`).
