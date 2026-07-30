@@ -3,47 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vallar Browser Agent</title>
+  <title>handlit Agent Architect</title>
   <link rel="stylesheet" href="sidepanel.css" />
 </head>
 <body>
   <header>
     <div class="brand">
-      <span class="logo">◆</span>
-      <div>
-        <h1>Vallar Agent</h1>
-        <div id="modelBadge" class="model-badge">no model configured</div>
-      </div>
+      <span class="wordmark">handl<span class="tq">it</span></span>
+      <span class="role">Agent Architect</span>
     </div>
     <div class="header-actions">
       <span id="statusPill" class="pill idle">idle</span>
-      <button id="newChatBtn" title="New chat">＋</button>
-      <button id="settingsBtn" title="Settings">⚙</button>
+      <button id="newChatBtn" title="Start a new session">+ new</button>
+      <button id="settingsBtn" title="Settings">settings</button>
     </div>
   </header>
 
   <main id="chatView">
     <div id="chat">
       <div class="welcome">
-        <p><strong>Give me a task</strong> and I'll work in your current tab — read pages, click, type, navigate, and report back.</p>
-        <p class="hint">e.g. "Find the three top-rated wireless keyboards on this site and compare their prices" · "Fill this form with my details: …" · "Summarise this article"</p>
-        <p class="hint">First run? Open <b>⚙ Settings</b> to point me at your LLM (Ollama, LM Studio, vLLM, OpenRouter…).</p>
+        <h2>Turn any business website into a chat agent <span class="ghost">blueprint</span>.</h2>
+        <p>Open a client's site, then pick a quick action below. I research their pages and social links, find where they lose customers, and design a support, receptionist, or booking agent matched to their brand.</p>
+        <p class="hint">First run: open settings to connect your model. Every finished study lands here as a copyable report.</p>
       </div>
     </div>
     <footer>
-      <textarea id="input" rows="2" placeholder="Describe a task for this tab…"></textarea>
+      <div id="chips"></div>
+      <textarea id="input" rows="2" placeholder="Describe the study you want, or use a quick action..."></textarea>
       <div class="footer-row">
         <span id="stepInfo" class="step-info"></span>
         <div>
-          <button id="stopBtn" class="danger" hidden>■ Stop</button>
-          <button id="sendBtn" class="primary">Send ➤</button>
+          <button id="stopBtn" class="danger" hidden>stop</button>
+          <button id="sendBtn" class="primary">send &rarr;</button>
         </div>
       </div>
     </footer>
   </main>
 
   <main id="settingsView" hidden>
-    <h2>Model &amp; Provider (BYOK)</h2>
+    <h2>Model &amp; provider</h2>
 
     <label>Provider preset
       <select id="provider">
@@ -63,14 +61,14 @@
       <input id="baseUrl" type="text" placeholder="http://localhost:11434/v1" spellcheck="false" />
     </label>
 
-    <label>API key <span class="hint-inline">(stored locally; leave empty for local servers)</span>
-      <input id="apiKey" type="password" placeholder="sk-…" spellcheck="false" />
+    <label>API key <span class="hint-inline">(stored on this device only; leave empty for local servers)</span>
+      <input id="apiKey" type="password" placeholder="sk-..." spellcheck="false" />
     </label>
 
     <label>Model
       <div class="model-row">
         <input id="model" type="text" list="modelList" placeholder="e.g. qwen2.5:14b-instruct" spellcheck="false" />
-        <button id="refreshModels" title="Fetch model list from endpoint">⟳</button>
+        <button id="refreshModels" title="List models from your endpoint">list</button>
       </div>
       <datalist id="modelList"></datalist>
     </label>
@@ -83,28 +81,28 @@
     <label class="check"><input id="nativeTools" type="checkbox" />
       Native tool calling <span class="hint-inline">(off = JSON fallback for models without function calling)</span></label>
     <label class="check"><input id="vision" type="checkbox" />
-      Vision <span class="hint-inline">(send screenshots to the model — needs a multimodal model)</span></label>
+      Vision <span class="hint-inline">(send screenshots to the model; needs a multimodal model)</span></label>
 
-    <h2>Agent behaviour &amp; safety</h2>
+    <h2>Research behaviour &amp; safety</h2>
 
     <label class="check"><input id="trustedInput" type="checkbox" />
-      Trusted input via debugger <span class="hint-inline">(real OS-level clicks/keys; shows Chrome's "is debugging" banner)</span></label>
+      Trusted input via debugger <span class="hint-inline">(real clicks for stubborn sites; Chrome shows a banner)</span></label>
     <label class="check"><input id="confirmSensitive" type="checkbox" />
-      Confirm sensitive actions <span class="hint-inline">(buy, send, delete, publish, sign-in…)</span></label>
+      Confirm sensitive actions <span class="hint-inline">(buy, send, delete, publish, sign-in)</span></label>
 
-    <label>Max steps per task <input id="maxSteps" type="number" min="5" max="200" /></label>
+    <label>Max steps per study <input id="maxSteps" type="number" min="5" max="200" /></label>
 
-    <label>Always-allowed sites <span class="hint-inline">(one per line; agent acts without asking)</span>
+    <label>Always-allowed sites <span class="hint-inline">(one per line; act without asking)</span>
       <textarea id="allowedSites" rows="3" placeholder="example.com&#10;*.wikipedia.org" spellcheck="false"></textarea>
     </label>
 
-    <label>Blocked sites <span class="hint-inline">(agent will never act here — add your bank!)</span>
+    <label>Blocked sites <span class="hint-inline">(never act here; add your bank)</span>
       <textarea id="blockedSites" rows="3" placeholder="mybank.com&#10;*.gov" spellcheck="false"></textarea>
     </label>
 
     <div class="settings-actions">
-      <button id="testBtn">Test connection</button>
-      <button id="saveBtn" class="primary">Save settings</button>
+      <button id="testBtn">test connection</button>
+      <button id="saveBtn" class="primary">save settings</button>
     </div>
     <p id="settingsStatus" class="hint"></p>
   </main>

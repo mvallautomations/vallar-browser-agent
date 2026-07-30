@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Vallar Browser Agent (BYOK)",
-  "version": "0.1.0",
-  "description": "Open-source browser-use agent: an AI copilot that reads pages, clicks, types, navigates and completes multi-step tasks — powered by any OpenAI-compatible LLM you bring (Ollama, vLLM, LM Studio, OpenRouter, Groq...).",
+  "name": "handlit Agent Architect (BYOK)",
+  "version": "0.2.0",
+  "description": "Research agent that studies a business's website and social pages, finds customer-contact gaps, and designs a custom chat agent (support, receptionist, or booking) matched to their brand. BYOK: any OpenAI-compatible LLM.",
   "minimum_chrome_version": "116",
   "permissions": [
     "sidePanel",
@@ -30,7 +30,7 @@
     "default_path": "sidepanel/sidepanel.html"
   },
   "action": {
-    "default_title": "Open Vallar Browser Agent"
+    "default_title": "Open handlit Agent Architect"
   },
   "icons": {
     "16": "icons/icon16.png",

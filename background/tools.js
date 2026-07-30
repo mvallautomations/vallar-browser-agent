@@ -150,8 +150,23 @@ export const TOOL_DEFS = [
     },
   },
   {
+    name: 'deliver_report',
+    description:
+      'Deliver a formatted markdown report to the user — your primary deliverable. Use for site audits, ' +
+      'brand voice profiles, and chat-agent blueprints. Renders as a copyable card in the panel. ' +
+      'Write in plain language for a non-technical business owner; use # / ## headings, bullet lists, and **bold**.',
+    parameters: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: 'Short report title, e.g. "Chat Agent Blueprint — Berns Dental".' },
+        markdown: { type: 'string', description: 'Full report body in markdown.' },
+      },
+      required: ['title', 'markdown'],
+    },
+  },
+  {
     name: 'done',
-    description: 'Finish the task. Set success=false if you could not complete it, and summarise the outcome (include any extracted data the user asked for).',
+    description: 'Finish the task with a 2-3 sentence summary. Deliver full findings via deliver_report first; set success=false if you could not complete the study.',
     parameters: {
       type: 'object',
       properties: {

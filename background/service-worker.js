@@ -493,6 +493,14 @@ const executors = {
     return `Waited ${secs}s.`;
   },
 
+  async deliver_report(args) {
+    const title = String(args.title || 'Report').slice(0, 120);
+    const markdown = String(args.markdown || '');
+    if (!markdown.trim()) throw new Error('Report markdown is empty — write the full report body.');
+    pushTranscript({ kind: 'report', title, markdown });
+    return `Report "${title}" delivered to the user as a formatted card. Now call done with a short summary.`;
+  },
+
   async ask_user(args) {
     pushTranscript({ kind: 'ask', question: args.question });
     setState('waiting_user');

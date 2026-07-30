@@ -1,4 +1,4 @@
-// Vallar Browser Agent — side panel UI.
+// handlit Agent Architect — side panel UI.
 
 'use strict';
 
@@ -9,7 +9,7 @@ const PRESETS = {
   },
   lmstudio: {
     baseUrl: 'http://localhost:1234/v1',
-    note: 'Start the LM Studio local server (Developer tab → Start Server) and enable CORS in its server settings. No API key needed.',
+    note: 'Start the LM Studio local server (Developer tab -> Start Server) and enable CORS in its server settings. No API key needed.',
   },
   vllm: {
     baseUrl: 'http://localhost:8000/v1',
@@ -21,7 +21,7 @@ const PRESETS = {
   },
   openrouter: {
     baseUrl: 'https://openrouter.ai/api/v1',
-    note: 'Hundreds of models incl. free FOSS ones. Get a key at openrouter.ai/keys. Good picks: qwen/qwen3-32b, meta-llama/llama-3.3-70b-instruct, z-ai/glm-4.5.',
+    note: 'Hundreds of models incl. open ones. Get a key at openrouter.ai/keys. Good picks: qwen/qwen3-32b, meta-llama/llama-3.3-70b-instruct.',
   },
   groq: {
     baseUrl: 'https://api.groq.com/openai/v1',
@@ -33,9 +33,29 @@ const PRESETS = {
   },
   custom: {
     baseUrl: '',
-    note: 'Any OpenAI-compatible /chat/completions endpoint (LiteLLM proxy, text-generation-webui, KoboldCpp, your own gateway…).',
+    note: 'Any OpenAI-compatible /chat/completions endpoint (LiteLLM proxy, text-generation-webui, KoboldCpp, your own gateway).',
   },
 };
+
+// Prefilled study templates — the productized handlit workflows.
+const QUICK_ACTIONS = [
+  {
+    label: 'audit this site',
+    task: 'Audit this business\'s website for customer-contact gaps. Check: do they have live chat, online booking, or fast ways for a customer to get an answer? Note their services, hours, and how a customer currently has to reach them. Deliver a short plain-language report: what they have, what is missing, and which chat agent (support, receptionist, or booking) would help them most and why.',
+  },
+  {
+    label: 'design chat agent',
+    task: 'Research this business\'s website and any linked social pages, then design a custom chat agent for them. Deliver a blueprint report with: 1) a persona name and tone matched to their brand voice, 2) a knowledge-base outline built from their actual content (services, prices, hours, policies, FAQs), 3) their top 8 customer intents with a sample conversation for each, 4) greeting, fallback, and hand-off-to-human scripts, 5) integration points (booking/calendar, contact form, email, phone), 6) success metrics to track, and 7) a complete ready-to-deploy system prompt for the agent.',
+  },
+  {
+    label: 'brand voice scan',
+    task: 'Study this site\'s copy (and any linked social pages) and extract the brand voice: tone, vocabulary, recurring phrases, values, and how they talk to customers. Deliver a brand voice profile report I can reuse when writing a chat agent persona for them.',
+  },
+  {
+    label: 'outreach pitch',
+    task: 'Based on this business\'s website, draft a short, friendly outreach message from me (solo founder of handlit, I design custom chat agents) offering to build them a chat agent. Reference 2-3 specific things you noticed on their site (missing chat, buried contact info, after-hours gap). Plain language, no jargon, under 120 words. Deliver as a report.',
+  },
+];
 
 const DEFAULTS = {
   provider: 'ollama', baseUrl: PRESETS.ollama.baseUrl, apiKey: '', model: '',
@@ -91,6 +111,62 @@ function append(node) {
   chat.scrollTop = chat.scrollHeight;
 }
 
+// Minimal markdown renderer for report cards (headings, lists, bold, code).
+function renderMarkdown(md, target) {
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const inline = (s) => esc(s)
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+  let listBuf = [];
+  const flushList = () => {
+    if (!listBuf.length) return;
+    const ul = document.createElement('ul');
+    ul.innerHTML = listBuf.map((li) => '<li>' + inline(li) + '</li>').join('');
+    target.appendChild(ul);
+    listBuf = [];
+  };
+  for (const raw of String(md).split('\n')) {
+    const line = raw.trimEnd();
+    const m = line.match(/^(#{1,6})\s+(.*)/);
+    if (m) {
+      flushList();
+      const h = document.createElement(m[1].length <= 2 ? 'h4' : 'h5');
+      h.innerHTML = inline(m[2]);
+      target.appendChild(h);
+    } else if (/^\s*[-*]\s+/.test(line)) {
+      listBuf.push(line.replace(/^\s*[-*]\s+/, ''));
+    } else if (line.trim() === '') {
+      flushList();
+    } else {
+      flushList();
+      const p = document.createElement('p');
+      p.innerHTML = inline(line);
+      target.appendChild(p);
+    }
+  }
+  flushList();
+}
+
+function renderReport(entry) {
+  const card = el('div', 'report');
+  card.appendChild(el('div', 'rk', 'handlit deliverable'));
+  card.appendChild(el('h3', null, entry.title || 'Report'));
+  const body = el('div', 'body');
+  renderMarkdown(entry.markdown || '', body);
+  card.appendChild(body);
+  const actions = el('div', 'actions');
+  const copyBtn = el('button', null, 'copy markdown');
+  copyBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText(entry.markdown || '').then(() => {
+      copyBtn.textContent = 'copied';
+      setTimeout(() => (copyBtn.textContent = 'copy markdown'), 1400);
+    });
+  });
+  actions.appendChild(copyBtn);
+  card.appendChild(actions);
+  append(card);
+}
+
 function renderEntry(entry) {
   switch (entry.kind) {
     case 'user':
@@ -109,22 +185,23 @@ function renderEntry(entry) {
     case 'error':
       append(el('div', 'msg error', entry.message));
       break;
+    case 'report':
+      renderReport(entry);
+      break;
     case 'tool': {
       const row = el('div', 'tool-row');
       const argStr = Object.entries(entry.args || {})
         .map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(', ');
-      row.append('⚡ ');
-      const code = el('code', null, `${entry.name}(${argStr.slice(0, 200)})`);
-      row.appendChild(code);
+      row.append('→ ');
+      row.appendChild(el('code', null, `${entry.name}(${argStr.slice(0, 200)})`));
       append(row);
       break;
     }
     case 'result': {
       const row = el('div', 'tool-row');
       const details = document.createElement('details');
-      details.appendChild(el('summary', null, `↳ ${entry.name} result`));
-      const pre = el('pre', null, entry.text);
-      details.appendChild(pre);
+      details.appendChild(el('summary', null, `${entry.name} result`));
+      details.appendChild(el('pre', null, entry.text));
       row.appendChild(details);
       append(row);
       break;
@@ -133,22 +210,22 @@ function renderEntry(entry) {
       const wrap = el('div', 'shot');
       const img = document.createElement('img');
       img.src = entry.dataUrl;
+      img.alt = 'Screenshot of the researched page';
       wrap.appendChild(img);
       append(wrap);
       break;
     }
     case 'done': {
       const card = el('div', 'msg done' + (entry.success ? '' : ' failed'));
-      card.appendChild(el('div', 'done-title', entry.success ? '✓ Task complete' : '⚠ Task not completed'));
+      card.appendChild(el('div', 'done-title', entry.success ? 'Study complete' : 'Study not completed'));
       card.appendChild(el('div', null, entry.summary));
       append(card);
       break;
     }
     case 'ask': {
-      const card = el('div', 'msg assistant', entry.question);
-      append(card);
+      append(el('div', 'msg assistant', entry.question));
       waitingAsk = true;
-      input.placeholder = 'The agent asked you a question — reply here…';
+      input.placeholder = 'The agent asked you a question — reply here...';
       input.focus();
       break;
     }
@@ -162,7 +239,7 @@ function renderConfirm(entry) {
   const card = el('div', 'confirm-card');
   card.dataset.confirmId = entry.id;
   const isSite = entry.confirmType === 'site';
-  card.appendChild(el('div', 'confirm-title', isSite ? `Allow agent to act on ${entry.host}?` : 'Confirm sensitive action'));
+  card.appendChild(el('div', 'confirm-title', isSite ? `Act on ${entry.host}?` : 'Confirm sensitive action'));
   card.appendChild(el('div', null, entry.description || ''));
   const buttons = el('div', 'buttons');
 
@@ -174,11 +251,11 @@ function renderConfirm(entry) {
     });
     return b;
   };
-  buttons.appendChild(mkBtn(isSite ? 'Allow once' : 'Allow', 'allow_once', 'allow'));
+  buttons.appendChild(mkBtn(isSite ? 'allow once' : 'allow', 'allow_once', 'allow'));
   if ((entry.options || []).includes('allow_always')) {
-    buttons.appendChild(mkBtn('Always allow this site', 'allow_always', 'allow'));
+    buttons.appendChild(mkBtn('always allow this site', 'allow_always', 'allow'));
   }
-  buttons.appendChild(mkBtn('Deny', 'deny', 'deny'));
+  buttons.appendChild(mkBtn('deny', 'deny', 'deny'));
   card.appendChild(buttons);
 
   if (entry.resolved) resolveCardNode(card, entry.decision);
@@ -194,7 +271,7 @@ function resolveCardNode(card, decision) {
   card.classList.add('resolved');
   card.querySelectorAll('button').forEach((b) => (b.disabled = true));
   if (!card.querySelector('.decision')) {
-    card.appendChild(el('div', 'decision', `Decision: ${String(decision || '').replace(/_/g, ' ')}`));
+    card.appendChild(el('div', 'decision', `decision: ${String(decision || '').replace(/_/g, ' ')}`));
   }
 }
 
@@ -208,7 +285,7 @@ function setUiState(state, isRunning) {
   stopBtn.hidden = !running;
   sendBtn.disabled = running && state !== 'waiting_user';
   if (state === 'idle') {
-    input.placeholder = 'Describe a task for this tab…';
+    input.placeholder = 'Describe the study you want, or use a quick action...';
     waitingAsk = false;
   }
 }
@@ -219,7 +296,7 @@ function setUiState(state, isRunning) {
 function onBgMessage(msg) {
   switch (msg.type) {
     case 'init':
-      chat.querySelectorAll('.msg, .tool-row, .confirm-card, .shot').forEach((n) => n.remove());
+      chat.querySelectorAll('.msg, .tool-row, .confirm-card, .shot, .report').forEach((n) => n.remove());
       (msg.transcript || []).forEach(renderEntry);
       setUiState(msg.state || 'idle', msg.running);
       break;
@@ -234,7 +311,7 @@ function onBgMessage(msg) {
       resolveConfirmCard(msg.id, msg.decision);
       break;
     case 'reset':
-      chat.querySelectorAll('.msg, .tool-row, .confirm-card, .shot').forEach((n) => n.remove());
+      chat.querySelectorAll('.msg, .tool-row, .confirm-card, .shot, .report').forEach((n) => n.remove());
       $('stepInfo').textContent = '';
       setUiState('idle', false);
       break;
@@ -242,8 +319,8 @@ function onBgMessage(msg) {
       onModels(msg);
       break;
     case 'test_result':
-      $('settingsStatus').textContent = msg.ok ? `✓ Connected — ${msg.detail}` : `✗ ${msg.detail}`;
-      $('settingsStatus').style.color = msg.ok ? 'var(--ok)' : 'var(--danger)';
+      $('settingsStatus').textContent = msg.ok ? `connected — ${msg.detail}` : `error — ${msg.detail}`;
+      $('settingsStatus').style.color = msg.ok ? 'var(--accent-turquoise)' : 'var(--accent-warning)';
       break;
   }
 }
@@ -275,6 +352,17 @@ input.addEventListener('keydown', (e) => {
 });
 stopBtn.addEventListener('click', () => send({ type: 'stop' }));
 $('newChatBtn').addEventListener('click', () => send({ type: 'new_chat' }));
+
+// Quick-action chips prefill the composer so the user can tweak before sending.
+const chips = $('chips');
+QUICK_ACTIONS.forEach((qa) => {
+  const b = el('button', null, qa.label);
+  b.addEventListener('click', () => {
+    input.value = qa.task;
+    input.focus();
+  });
+  chips.appendChild(b);
+});
 
 // ---------------------------------------------------------------------------
 // Settings
@@ -338,7 +426,8 @@ function linesToList(v) {
 }
 
 function updateBadge(s) {
-  $('modelBadge').textContent = s.model ? `${s.model} · ${s.provider}` : 'no model configured';
+  const pill = document.querySelector('.brand .role');
+  pill.textContent = s.model ? `agent architect · ${s.model}` : 'agent architect';
 }
 
 $('provider').addEventListener('change', () => {
@@ -350,21 +439,21 @@ $('provider').addEventListener('change', () => {
 $('saveBtn').addEventListener('click', async () => {
   const s = readForm();
   await chrome.storage.local.set({ settings: s });
-  $('settingsStatus').textContent = '✓ Saved';
-  $('settingsStatus').style.color = 'var(--ok)';
+  $('settingsStatus').textContent = 'saved';
+  $('settingsStatus').style.color = 'var(--accent-turquoise)';
   updateBadge(s);
 });
 
 $('refreshModels').addEventListener('click', () => {
-  $('settingsStatus').textContent = 'Fetching models…';
-  $('settingsStatus').style.color = 'var(--muted)';
+  $('settingsStatus').textContent = 'fetching models...';
+  $('settingsStatus').style.color = 'var(--ink-muted)';
   send({ type: 'list_models', cfg: readForm() });
 });
 
 function onModels(msg) {
   if (msg.error) {
-    $('settingsStatus').textContent = `✗ ${msg.error}`;
-    $('settingsStatus').style.color = 'var(--danger)';
+    $('settingsStatus').textContent = `error — ${msg.error}`;
+    $('settingsStatus').style.color = 'var(--accent-warning)';
     return;
   }
   const list = $('modelList');
@@ -374,13 +463,13 @@ function onModels(msg) {
     opt.value = m;
     list.appendChild(opt);
   }
-  $('settingsStatus').textContent = `✓ ${msg.models.length} models available — pick one in the Model field`;
-  $('settingsStatus').style.color = 'var(--ok)';
+  $('settingsStatus').textContent = `${msg.models.length} models available — pick one in the Model field`;
+  $('settingsStatus').style.color = 'var(--accent-turquoise)';
 }
 
 $('testBtn').addEventListener('click', () => {
-  $('settingsStatus').textContent = 'Testing…';
-  $('settingsStatus').style.color = 'var(--muted)';
+  $('settingsStatus').textContent = 'testing...';
+  $('settingsStatus').style.color = 'var(--ink-muted)';
   send({ type: 'test_connection', cfg: readForm() });
 });
 
